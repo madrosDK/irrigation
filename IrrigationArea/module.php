@@ -237,6 +237,11 @@ class IrrigationArea extends IPSModule
 
             $hide = !$enabled && !in_array($ident, $alwaysVisible, true);
 
+            if (in_array($ident, ['ValveLeadSeconds', 'ValveAfterrunSeconds', 'ValveActive'], true)) {
+                $valve = $this->ReadPropertyInteger('ValveInstance');
+                $hide = $hide || $valve <= 0 || !@IPS_InstanceExists($valve);
+            }
+
             if ($ident === 'LastAction') {
                 $hide = true;
             }

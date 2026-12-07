@@ -281,3 +281,6 @@ unabhängige Bestätigung. Vor dem produktiven Einsatz mit Testaktoren prüfen.
 - AUS hat Vorrang, deaktiviert sofort ausstehende Start-Timer und setzt die Anzeige auf AUS.
 - Reentranzschutz verhindert mehrfaches gleichzeitiges Stoppen und einen Start waehrend des Stopps.
 - Vorhandene Rueckmeldungen, Fehlerprotokolle und Benachrichtigungen bleiben erhalten.
+
+### Build 11 – WebFront
+Nicht konfigurierte Sensoren, Aktoren und zugehörige Einstellungen werden automatisch ausgeblendet. Variablen und Archivdaten bleiben erhalten.

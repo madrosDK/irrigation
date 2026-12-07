@@ -137,6 +137,12 @@ class IrrigationController extends IPSModule
             $this->SetValue('PumpActive', (bool)@GetValue($target));
         }
         $this->SetBuffer('PumpObservedTarget', (string)$target);
+        foreach (['PumpActive', 'PumpLeadTimeSeconds', 'PumpEarlyOffSeconds'] as $ident) {
+            $id = @$this->GetIDForIdent($ident);
+            if ($id > 0 && @IPS_VariableExists($id)) {
+                IPS_SetHidden($id, $target <= 0);
+            }
+        }
 
         $this->RefreshAreas();
         $this->UpdateStatus();

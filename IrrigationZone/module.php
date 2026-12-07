@@ -220,6 +220,20 @@ class IrrigationZone extends IPSModule
             'LastAction'
         ];
 
+        $sensor1 = @IPS_VariableExists($this->ReadPropertyInteger('MoistureSensor1'));
+        $sensor2 = @IPS_VariableExists($this->ReadPropertyInteger('MoistureSensor2'));
+        $rain = @IPS_VariableExists($this->ReadPropertyInteger('RainLast24h'));
+        $optional = [
+            'MoistureSensor1Value' => $sensor1,
+            'MoistureSensor2Value' => $sensor2,
+            'RainLast24hValue' => $rain,
+            'MoistureThresholdValue' => $sensor1 || $sensor2,
+            'MoistureModeValue' => $sensor1 && $sensor2,
+            'ComputedMoisture' => $sensor1 || $sensor2,
+            'Actuator1Active' => $this->HasActuatorConfigured(1),
+            'Actuator2Active' => $this->HasActuatorConfigured(2)
+        ];
+
         foreach ($allVariables as $ident) {
             $id = @$this->GetIDForIdent($ident);
             if ($id <= 0 || !@IPS_ObjectExists($id)) {
@@ -227,6 +241,7 @@ class IrrigationZone extends IPSModule
             }
 
             $hide = !$enabled && !in_array($ident, $alwaysVisible, true);
+            $hide = $hide || (isset($optional[$ident]) && !$optional[$ident]) || $ident === 'LastAction';
             IPS_SetHidden($id, $hide);
         }
     }
