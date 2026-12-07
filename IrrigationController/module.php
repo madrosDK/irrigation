@@ -173,7 +173,30 @@ class IrrigationController extends IPSModule
 
     public function GetConfigurationForm()
     {
-        return file_get_contents(__DIR__ . '/form.json');
+        $form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
+        $rows = [];
+        foreach ($this->GetAreas() as $childID) {
+            $rows[] = [
+                'number' => $this->GetAreaNumberSafe($childID),
+                'name' => IPS_GetName($childID),
+                'id' => $childID
+            ];
+        }
+        $form['actions'][] = [
+            'type' => 'List',
+            'caption' => 'Erkannte Zonen (' . count($rows) . ')',
+            'name' => 'DetectedChildren',
+            'rowCount' => max(1, count($rows)),
+            'add' => false,
+            'delete' => false,
+            'columns' => [
+                ['caption' => 'Nr.', 'name' => 'number', 'width' => '70px'],
+                ['caption' => 'Name', 'name' => 'name', 'width' => 'auto'],
+                ['caption' => 'Objekt-ID', 'name' => 'id', 'width' => '100px']
+            ],
+            'values' => $rows
+        ];
+        return json_encode($form, JSON_UNESCAPED_UNICODE);
     }
 
     public function RequestAction($Ident, $Value)
@@ -285,6 +308,10 @@ class IrrigationController extends IPSModule
 
     public function RefreshAreas(): void
     {
+        $overviewID = @$this->GetIDForIdent('ZoneOverview');
+        if ($overviewID > 0 && IPS_VariableExists($overviewID)) {
+            IPS_SetHidden($overviewID, true);
+        }
         $areas = $this->GetAreas();
         $parts = [];
 

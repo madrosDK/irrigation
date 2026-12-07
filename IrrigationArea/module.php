@@ -119,7 +119,30 @@ class IrrigationArea extends IPSModule
 
     public function GetConfigurationForm()
     {
-        return file_get_contents(__DIR__ . '/form.json');
+        $form = json_decode(file_get_contents(__DIR__ . '/form.json'), true);
+        $rows = [];
+        foreach ($this->GetZones() as $childID) {
+            $rows[] = [
+                'number' => $this->GetZoneNumberSafe($childID),
+                'name' => IPS_GetName($childID),
+                'id' => $childID
+            ];
+        }
+        $form['actions'][] = [
+            'type' => 'List',
+            'caption' => 'Erkannte Kreise (' . count($rows) . ')',
+            'name' => 'DetectedChildren',
+            'rowCount' => max(1, count($rows)),
+            'add' => false,
+            'delete' => false,
+            'columns' => [
+                ['caption' => 'Nr.', 'name' => 'number', 'width' => '70px'],
+                ['caption' => 'Name', 'name' => 'name', 'width' => 'auto'],
+                ['caption' => 'Objekt-ID', 'name' => 'id', 'width' => '100px']
+            ],
+            'values' => $rows
+        ];
+        return json_encode($form, JSON_UNESCAPED_UNICODE);
     }
 
     public function RequestAction($Ident, $Value)
@@ -181,6 +204,9 @@ class IrrigationArea extends IPSModule
         }
         $used = [];
         foreach ($zones as $zoneID) {
+            if (function_exists('IRRZ_UpdateVariableVisibility')) {
+                IRRZ_UpdateVariableVisibility($zoneID);
+            }
             $number = $this->GetZoneNumberSafe($zoneID);
             if ($number > 0) {
                 $used[] = $number;
@@ -242,7 +268,7 @@ class IrrigationArea extends IPSModule
                 $hide = $hide || $valve <= 0 || !@IPS_InstanceExists($valve);
             }
 
-            if ($ident === 'LastAction') {
+            if (in_array($ident, ['LastAction', 'ZoneOverview'], true)) {
                 $hide = true;
             }
 
@@ -272,9 +298,16 @@ class IrrigationArea extends IPSModule
 
     public function RefreshZones(): void
     {
+        $overviewID = @$this->GetIDForIdent('ZoneOverview');
+        if ($overviewID > 0 && IPS_VariableExists($overviewID)) {
+            IPS_SetHidden($overviewID, true);
+        }
         $zones = $this->GetZones();
         $parts = [];
         foreach ($zones as $zoneID) {
+            if (function_exists('IRRZ_UpdateVariableVisibility')) {
+                IRRZ_UpdateVariableVisibility($zoneID);
+            }
             $number = $this->GetZoneNumberSafe($zoneID);
             if ($number > 0) {
                 @IPS_SetPosition($zoneID, 1000 + $number);

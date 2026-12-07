@@ -284,3 +284,9 @@ unabhängige Bestätigung. Vor dem produktiven Einsatz mit Testaktoren prüfen.
 
 ### Build 11 – WebFront
 Nicht konfigurierte Sensoren, Aktoren und zugehörige Einstellungen werden automatisch ausgeblendet. Variablen und Archivdaten bleiben erhalten.
+
+### Build 12 – Betriebsmodusabhängiges WebFront
+Feuchteschwelle, Feuchteauswertung, Automatik: Bewässern und Entscheidung sind nur im Automatikmodus sichtbar. Konfigurierte Sensorwerte und berechnete Feuchte bleiben sichtbar. Die Sichtbarkeit wird beim Wechsel des Zonenmodus und bei der Strukturaktualisierung angepasst. Die Bewässerungslogik bleibt unverändert.
+
+### Build 13 – Strukturübersichten
+Kreis- und Zonenübersicht im WebFront ausgeblendet, bestehende Variablen bleiben erhalten. Erkannte Kinder werden mit Nummer, Name und Objekt-ID im jeweiligen Konfigurationsformular angezeigt (Stand beim Öffnen). Die Erkennungsgrenzen und Bewässerungslogik bleiben unverändert.

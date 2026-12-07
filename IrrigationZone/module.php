@@ -193,7 +193,7 @@ class IrrigationZone extends IPSModule
         }
     }
 
-    private function UpdateVariableVisibility(): void
+    public function UpdateVariableVisibility(): void
     {
         $enabled = $this->ReadPropertyBoolean('Enabled');
 
@@ -223,12 +223,24 @@ class IrrigationZone extends IPSModule
         $sensor1 = @IPS_VariableExists($this->ReadPropertyInteger('MoistureSensor1'));
         $sensor2 = @IPS_VariableExists($this->ReadPropertyInteger('MoistureSensor2'));
         $rain = @IPS_VariableExists($this->ReadPropertyInteger('RainLast24h'));
+        // Die Automatik-Einstellungen folgen dem Betriebsmodus der übergeordneten Zone.
+        $areaID = IPS_GetParent($this->InstanceID);
+        $automatic = false;
+        if ($areaID > 0 && IPS_InstanceExists($areaID)) {
+            $area = IPS_GetInstance($areaID);
+            if (strcasecmp($area['ModuleInfo']['ModuleID'], '{C6A0D3B7-3E8B-4B74-9F1D-7E5F1D5A9A21}') === 0) {
+                $automatic = (int)IPS_GetProperty($areaID, 'Mode') === 3;
+            }
+        }
+
         $optional = [
             'MoistureSensor1Value' => $sensor1,
             'MoistureSensor2Value' => $sensor2,
             'RainLast24hValue' => $rain,
-            'MoistureThresholdValue' => $sensor1 || $sensor2,
-            'MoistureModeValue' => $sensor1 && $sensor2,
+            'MoistureThresholdValue' => $automatic && ($sensor1 || $sensor2),
+            'MoistureModeValue' => $automatic && $sensor1 && $sensor2,
+            'ShouldWater' => $automatic,
+            'DecisionText' => $automatic,
             'ComputedMoisture' => $sensor1 || $sensor2,
             'Actuator1Active' => $this->HasActuatorConfigured(1),
             'Actuator2Active' => $this->HasActuatorConfigured(2)
