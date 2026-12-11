@@ -52,7 +52,27 @@
         {
           "name": "ValveInstance",
           "type": "SelectInstance",
-          "caption": "Ventilaktor (Shelly oder xComfort)"
+          "caption": "Ventilaktor 1 (Shelly oder xComfort)"
+        },
+        {
+          "name": "ValveName1",
+          "type": "ValidationTextBox",
+          "caption": "Bezeichnung Ventil 1"
+        },
+        {
+          "name": "ValveInstance2",
+          "type": "SelectInstance",
+          "caption": "Ventilaktor 2 (optional)"
+        },
+        {
+          "name": "ValveName2",
+          "type": "ValidationTextBox",
+          "caption": "Bezeichnung Ventil 2"
+        },
+        {
+          "name": "MonitorValve2",
+          "type": "CheckBox",
+          "caption": "Ventil 2 Rückmeldung überwachen"
         },
         {
           "name": "ValveLeadSeconds",
@@ -69,7 +89,7 @@
     {
       "type": "CheckBox",
       "name": "MonitorValve",
-      "caption": "Zonenventil-Rückmeldung überwachen"
+      "caption": "Ventil 1 Rückmeldung überwachen"
     }
   ],
   "actions": [
