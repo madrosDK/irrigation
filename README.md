@@ -319,3 +319,17 @@ Die Ventilauswahl enthält ausschließlich Aus und tatsächlich konfigurierte Ve
 
 ## Feuchtigkeitssensor-Überwachung
 Der Master prüft jede Minute die konfigurierten Feuchtesensorvariablen (auch bei deaktivierten Kreisen und Zonen). Nach 48 Stunden ohne Aktualisierung wird eine native Push-Nachricht mit Instanzname gesendet. Gleiche Messwerte zählen als Aktualisierung. Pro Ausfall wird einmal benachrichtigt; nach einem neuen Empfang beginnt die Überwachung erneut. Bei fehlgeschlagener Übergabe wird stündlich erneut versucht. Push-Instanz im Master konfigurieren und mit dem Testbutton prüfen.
+
+## Quellcode und Lizenz
+
+Autor: madrosDK. [Quellcode](https://github.com/madrosDK/irrigation).
+
+[![CC BY-NC-SA 4.0](https://img.shields.io/badge/Lizenz-CC%20BY--NC--SA%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+Die Software ist für die nicht kommerzielle Nutzung kostenlos. Bestehende Rechte an Fremdcode bleiben unberührt.
+
+## Entwicklung unterstützen
+
+Die Unterstützung ist freiwillig.
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Trinkgeld-red)](https://ko-fi.com/madrosdk) [![PayPal](https://img.shields.io/badge/PayPal-Trinkgeld-blue)](https://paypal.me/madrosdk)

@@ -200,6 +200,13 @@ class IrrigationController extends IPSModule
             ],
             'values' => $rows
         ];
+        // Die Hinweise bleiben unterhalb der dynamischen Übersichten.
+        $last = array_pop($form['actions']);
+        $overview = array_pop($form['actions']);
+        $license = array_pop($form['actions']);
+        $form['actions'][] = $last;
+        $form['actions'][] = $license;
+        $form['actions'][] = $overview;
         return json_encode($form, JSON_UNESCAPED_UNICODE);
     }
 

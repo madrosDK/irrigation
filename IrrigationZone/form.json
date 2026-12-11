@@ -125,6 +125,62 @@
       "type": "Button",
       "caption": "Kreis stoppen",
       "onClick": "IRRZ_StopManualCircuit($id);"
+    },
+    {
+      "type": "ExpansionPanel",
+      "caption": "Quellcode und Lizenz",
+      "items": [
+        {
+          "type": "Button",
+          "caption": "GitHub @madrosDK",
+          "link": true,
+          "onClick": "echo 'https://github.com/madrosDK/irrigation';"
+        },
+        {
+          "type": "Button",
+          "caption": "CC BY-NC-SA 4.0",
+          "link": true,
+          "onClick": "echo 'https://creativecommons.org/licenses/by-nc-sa/4.0/';"
+        },
+        {
+          "type": "Label",
+          "caption": "Die Software ist für die nicht kommerzielle Nutzung kostenlos."
+        }
+      ]
+    },
+    {
+      "type": "ExpansionPanel",
+      "caption": "Entwicklung unterstützen",
+      "items": [
+        {
+          "type": "Label",
+          "caption": "Wenn dir das Modul gefällt, kannst du die Entwicklung freiwillig mit einem Trinkgeld unterstützen."
+        },
+        {
+          "type": "Label",
+          "caption": "Ko-fi",
+          "color": 15022389,
+          "bold": true
+        },
+        {
+          "type": "Button",
+          "caption": "Ko-fi – Trinkgeld",
+          "link": true,
+          "onClick": "echo 'https://ko-fi.com/madrosdk';"
+        },
+        {
+          "type": "Label",
+          "caption": "PayPal",
+          "color": 28858,
+          "bold": true
+        },
+        {
+          "type": "Button",
+          "caption": "PayPal – Trinkgeld",
+          "link": true,
+          "onClick": "echo 'https://paypal.me/madrosdk';"
+        }
+      ]
     }
   ],
   "status": [
