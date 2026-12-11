@@ -205,13 +205,11 @@ class IrrigationZone extends IPSModule
     {
         $enabled = $this->ReadPropertyBoolean('Enabled');
 
+        // Bei deaktiviertem Kreis bleibt die Freigabe zur Reaktivierung sichtbar.
         $alwaysVisible = [
             'Enabled',
-            'ZoneNumber',
             'MoistureSensor1Value',
-            'MoistureSensor2Value',
-            'RainLast24hValue',
-            'ComputedMoisture'
+            'MoistureSensor2Value'
         ];
 
         $allVariables = [

@@ -306,3 +306,6 @@ Bei deaktivierter übergeordneter Zone bleiben Kreisname und konfigurierte Feuch
 
 ### Build 18
 Bei deaktivierter Zone wird auch die berechnete Feuchte ausgeblendet. Nur Kreisname und konfigurierte Sensorwerte 1 und 2 bleiben sichtbar. Berechnung, Aktualisierung und Archivierung laufen unverändert weiter.
+
+### Build 19
+Bei deaktiviertem Kreis bleiben nur die Kreisfreigabe (bei aktiver Zone) und konfigurierte Feuchtesensorwerte sichtbar. Kreisnummer, berechnete Feuchte und Regenanzeige werden ausgeblendet. Bei deaktivierter Zone bleibt auch die Kreisfreigabe verborgen. Sensoraktualisierung und Archivierung bleiben unverändert.
