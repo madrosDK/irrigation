@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1 – Build 27
+- Kreisaufträge persistent speichern; AUS auch bei fehlender Laufzuordnung eines aktiven Kreises abarbeiten.
+- Fehler beim Pumpenstopp dürfen den Kreisstopp nicht verhindern.
+
 ## 5.1 – Build 26
 - Konfigurationsbuttons für manuelle Kreissteuerung verwenden dieselbe zeitversetzte Start-/Stopplogik wie das WebFront.
 - Zonenaufrufe über generierte Schnittstellen übergeben sämtliche erforderlichen Parameter explizit.

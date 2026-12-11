@@ -53,6 +53,7 @@ class IrrigationArea extends IPSModule
         $this->RegisterVariableString('LastAction', 'Letzte 10 Aktionen', '~HTMLBox', 90);
         $this->RegisterVariableString('ZoneOverview', 'Kreisübersicht', '~HTMLBox', 100);
 
+        $this->RegisterAttributeString('CircuitCommandsPersistent', '{}');
         $this->RegisterTimer('CircuitCommandTimer', 0, 'IRRA_ProcessCircuitCommands($_IPS[\'TARGET\']);');
         $this->RegisterTimer('StopCurrentZoneTimer', 0, 'IRRA_FinishCurrentZone($_IPS[\'TARGET\']);');
         $this->RegisterTimer('StartNextZoneTimer', 0, 'IRRA_StartNextZone($_IPS[\'TARGET\']);');
@@ -433,18 +434,18 @@ class IrrigationArea extends IPSModule
     public function RequestCircuitCommand(int $CircuitID, bool $State): void
     {
         if ($CircuitID <= 0 || !IPS_InstanceExists($CircuitID) || IPS_GetParent($CircuitID) !== $this->InstanceID) { return; }
-        $commands = json_decode($this->GetBuffer('CircuitCommands'), true);
+        $commands = json_decode($this->ReadAttributeString('CircuitCommandsPersistent'), true);
         if (!is_array($commands)) { $commands = []; }
         $commands[$CircuitID] = $State;
-        $this->SetBuffer('CircuitCommands', json_encode($commands));
+        $this->WriteAttributeString('CircuitCommandsPersistent', json_encode($commands));
         $this->SetTimerInterval('CircuitCommandTimer', 100);
     }
 
     public function ProcessCircuitCommands(): void
     {
         $this->SetTimerInterval('CircuitCommandTimer', 0);
-        $commands = json_decode($this->GetBuffer('CircuitCommands'), true);
-        $this->SetBuffer('CircuitCommands', '{}');
+        $commands = json_decode($this->ReadAttributeString('CircuitCommandsPersistent'), true);
+        $this->WriteAttributeString('CircuitCommandsPersistent', '{}');
         if (!is_array($commands)) { return; }
         // AUS zuerst abarbeiten.
         foreach ($commands as $id => $state) {
@@ -469,7 +470,33 @@ class IrrigationArea extends IPSModule
         $queue = $this->GetQueue();
         if (in_array($CircuitID, $queue, true)) {
             $this->SetQueue(array_values(array_diff($queue, [$CircuitID])));
+            $this->SetValue('QueueCount', count($this->GetQueue()));
         }
+        // Auch nach Modulupdate oder verlorenem Laufpuffer einen aktiven Kreis stoppen.
+        $activeID = @IPS_GetObjectIDByIdent('ZoneActive', $CircuitID);
+        if ($activeID && GetValue($activeID)) {
+            $current = (int)$this->GetBuffer('CurrentZoneID');
+            if ($current === 0) {
+                $this->SetTimerInterval('StartNextZoneTimer', 0);
+                $this->SetTimerInterval('ValveDelayedStartTimer', 0);
+                $this->SetQueue([]);
+                $this->SetBuffer('CurrentZoneID', (string)$CircuitID);
+                $this->SetBuffer('ManualCircuit', (string)$CircuitID);
+                $this->FinishCurrentZone();
+            } else {
+                IRRZ_StopZone($CircuitID, true);
+            }
+        }
+    }
+
+    private function StopManualPumpSafely(): void
+    {
+        try {
+            IRR_StopPumpFromZone(IPS_GetParent($this->InstanceID));
+        } catch (Throwable $e) {
+            $this->SendDebug('Pumpenstopp', $e->getMessage(), 0);
+        }
+
     }
 
     public function StopArea(bool $FromMaster = false): void
@@ -480,7 +507,7 @@ class IrrigationArea extends IPSModule
             $this->SetTimerInterval('ValveDelayedStartTimer', 0);
             $this->SetTimerInterval('ValveOffTimer', 0);
             $master = IPS_GetParent($this->InstanceID);
-            if (!$FromMaster) { IRR_StopPumpFromZone($master); }
+            if (!$FromMaster) { $this->StopManualPumpSafely(); }
             $this->SetQueue([]);
             $this->SetBuffer('ManualCircuit', '0');
             $this->FinishCurrentZone();
@@ -556,7 +583,7 @@ class IrrigationArea extends IPSModule
         if ((int)$this->GetBuffer('ManualCircuit') > 0) {
             $this->SetTimerInterval('ValveDelayedStartTimer', 0);
             $this->SetTimerInterval('ValveOffTimer', 0);
-            IRR_StopPumpFromZone(IPS_GetParent($this->InstanceID));
+            $this->StopManualPumpSafely();
             $this->SetBuffer('ManualCircuit', '0');
         }
         $currentZoneID = (int)$this->GetBuffer('CurrentZoneID');
