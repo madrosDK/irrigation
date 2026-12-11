@@ -115,57 +115,54 @@
     },
     {
       "type": "ExpansionPanel",
-      "caption": "Quellcode und Lizenz",
+      "caption": "Quellcode und Lizenz ...",
+      "expanded": false,
       "items": [
         {
-          "type": "Button",
-          "caption": "GitHub @madrosDK",
-          "link": true,
-          "onClick": "echo 'https://github.com/madrosDK/irrigation';"
-        },
-        {
-          "type": "Button",
-          "caption": "CC BY-NC-SA 4.0",
-          "link": true,
-          "onClick": "echo 'https://creativecommons.org/licenses/by-nc-sa/4.0/';"
-        },
-        {
           "type": "Label",
-          "caption": "Die Software ist für die nicht kommerzielle Nutzung kostenlos."
+          "caption": "Die Software ist für die nicht kommerzielle Nutzung kostenlos.",
+          "bold": true
+        },
+        {
+          "type": "RowLayout",
+          "items": [
+            {
+              "type": "Image",
+              "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxOTYiIGhlaWdodD0iMjgiIHJvbGU9ImltZyI+PHRpdGxlPkdJVEhVQjogQE1BRFJPU0RLPC90aXRsZT48cmVjdCB3aWR0aD0iODciIGhlaWdodD0iMjgiIGZpbGw9IiM1NTUiLz48cmVjdCB4PSI4NyIgd2lkdGg9IjEwOSIgaGVpZ2h0PSIyOCIgZmlsbD0iIzE4MTcxNyIvPjxnIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBsZXR0ZXItc3BhY2luZz0iMSI+PHRleHQgeD0iNDMuNSIgeT0iMTgiPkdJVEhVQjwvdGV4dD48dGV4dCB4PSIxNDEuNSIgeT0iMTgiIGZvbnQtd2VpZ2h0PSJib2xkIj5ATUFEUk9TREs8L3RleHQ+PC9nPjwvc3ZnPg==",
+              "onClick": "echo 'https://github.com/madrosDK/irrigation';"
+            },
+            {
+              "type": "Image",
+              "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjkiIGhlaWdodD0iMjgiIHJvbGU9ImltZyI+PHRpdGxlPkxJQ0VOU0U6IENDIEJZLU5DLVNBIDQuMDwvdGl0bGU+PHJlY3Qgd2lkdGg9IjkyIiBoZWlnaHQ9IjI4IiBmaWxsPSIjNTU1Ii8+PHJlY3QgeD0iOTIiIHdpZHRoPSIxMzciIGhlaWdodD0iMjgiIGZpbGw9IiNFRjk0MjEiLz48ZyBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iVmVyZGFuYSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgbGV0dGVyLXNwYWNpbmc9IjEiPjx0ZXh0IHg9IjQ2LjAiIHk9IjE4Ij5MSUNFTlNFPC90ZXh0Pjx0ZXh0IHg9IjE2MC41IiB5PSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiPkNDIEJZLU5DLVNBIDQuMDwvdGV4dD48L2c+PC9zdmc+",
+              "onClick": "echo 'https://creativecommons.org/licenses/by-nc-sa/4.0/';"
+            }
+          ]
         }
       ]
     },
     {
       "type": "ExpansionPanel",
-      "caption": "Entwicklung unterstützen",
+      "caption": "Entwicklung unterstützen ...",
+      "expanded": true,
       "items": [
         {
           "type": "Label",
-          "caption": "Wenn dir das Modul gefällt, kannst du die Entwicklung freiwillig mit einem Trinkgeld unterstützen."
+          "caption": "Wenn dir meine Module gefallen und du die Weiterentwicklung unterstützen möchtest, freue ich mich über eine freiwillige Unterstützung."
         },
         {
-          "type": "Label",
-          "caption": "Ko-fi",
-          "color": 15022389,
-          "bold": true
-        },
-        {
-          "type": "Button",
-          "caption": "Ko-fi – Trinkgeld",
-          "link": true,
-          "onClick": "echo 'https://ko-fi.com/madrosdk';"
-        },
-        {
-          "type": "Label",
-          "caption": "PayPal",
-          "color": 28858,
-          "bold": true
-        },
-        {
-          "type": "Button",
-          "caption": "PayPal – Trinkgeld",
-          "link": true,
-          "onClick": "echo 'https://paypal.me/madrosdk';"
+          "type": "RowLayout",
+          "items": [
+            {
+              "type": "Image",
+              "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMTEiIGhlaWdodD0iMjgiIHJvbGU9ImltZyI+PHRpdGxlPktPLUZJOiBVTlRFUlNUw5xUWkVOPC90aXRsZT48cmVjdCB3aWR0aD0iODYiIGhlaWdodD0iMjgiIGZpbGw9IiM1NTUiLz48cmVjdCB4PSI4NiIgd2lkdGg9IjEyNSIgaGVpZ2h0PSIyOCIgZmlsbD0iI0ZGNUU1QiIvPjxwYXRoIGZpbGw9IiNmZmYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkgNykgc2NhbGUoMC41ODMzMzMzKSIgZD0iTTIzLjg4MSA4Ljk0OGMtLjc3My00LjA4NS00Ljg1OS00LjU5NC00Ljg1OS00LjU5NEguNzIzQy4xMTkgNC4zNTQgMCA1LjE1MSAwIDUuMTUxcy0uMDgyIDcuMzE4IDAgMTEuODA3Yy4xNjQgMi42OTEgMi44NDkgMi42OTEgMi44NDkgMi42OTFzOC4zNzEtLjAyNSAxMi4wMDUtLjA1YzIuMzk2LS40MjMgMi42MzctMi42MTYgMi42MTMtMy44MTIgNC4xMzUuMjMgNy4xOTUtMi43NiA2LjQxNC02LjgzOXptLTEyLjA2MiA1LjExNGMtLjU0LjcxNy0yLjMwMiAyLjMwMi0zLjY1OCAzLjQ4MS0xLjM1NS0xLjE3OS0zLjExNy0yLjc2NC0zLjY1Ny0zLjQ4MS0xLjA3MS0xLjQyMi0uNjg5LTMuMDQ4LjU3Ni0zLjc5MSAxLjE3NC0uNjkgMi40NTQtLjIwOSAzLjA4MS43NDUuNjI3LS45NTQgMS45MDctMS40MzUgMy4wODEtLjc0NSAxLjI2NS43NDMgMS42NDcgMi4zNjkuNTc3IDMuNzkxem03Ljc4OS0uNzM1Yy0uNzEuMjE2LTEuNDU5LjIyLTIuMTE3LjE3NFY2LjcyaDEuNjM3czIuMzIzLjQyNyAyLjMyMyAyLjg1YzAgMS44MjUtLjg0NSAzLjI5LTEuODQzIDMuNzU3eiIvPjxnIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJWZXJkYW5hLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBsZXR0ZXItc3BhY2luZz0iMSI+PHRleHQgeD0iNDMuMCIgeT0iMTgiPktPLUZJPC90ZXh0Pjx0ZXh0IHg9IjE0OC41IiB5PSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiPlVOVEVSU1TDnFRaRU48L3RleHQ+PC9nPjwvc3ZnPg==",
+              "onClick": "echo 'https://ko-fi.com/madrosdk';"
+            },
+            {
+              "type": "Image",
+              "image": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjMiIGhlaWdodD0iMjgiIHJvbGU9ImltZyI+PHRpdGxlPlBBWVBBTDogVU5URVJTVMOcVFpFTjwvdGl0bGU+PHJlY3Qgd2lkdGg9Ijk4IiBoZWlnaHQ9IjI4IiBmaWxsPSIjNTU1Ii8+PHJlY3QgeD0iOTgiIHdpZHRoPSIxMjUiIGhlaWdodD0iMjgiIGZpbGw9IiMwMDMwODciLz48cGF0aCBmaWxsPSIjZmZmIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5IDcpIHNjYWxlKDAuNTgzMzMzMykiIGQ9Ik03LjA3NiAyMS4zMzdIMi40N2EuNjQuNjQgMCAwIDEtLjYzMi0uNzRMNC45ODcuNzRBLjg2Ljg2IDAgMCAxIDUuODQgMGg3LjUzYzIuNiAwIDQuNTMuNTUgNS42IDEuNzguOTcgMS4xIDEuMjUgMi4zMi45OCA0LjItLjAyLjEyLS4wNC4yNC0uMDcuMzYtMS4wMiA1LjIzLTQuNTEgNy4wNC04Ljk3IDcuMDRIOC42NGExLjEgMS4xIDAgMCAwLTEuMDguOTNsLTEuMSA2Ljk3aC42MnpNMjAuNjIgNy4yM2MtLjA2LjI4LS4xMi41Ni0uMi44NS0xLjI4IDQuNTYtNC41OCA2LjY4LTkuNTEgNi42OEg4Ljg5TDcuNTEgMjMuMmEuNjkuNjkgMCAwIDAgLjY4LjhoMy45MmEuOTcuOTcgMCAwIDAgLjk1LS44MmwuODgtNS41OGEuOTcuOTcgMCAwIDEgLjk1LS44MmguNmMzLjkxIDAgNi45Ny0xLjU5IDcuODctNi4xOS4zOC0xLjkyLjE4LTMuNTItLjgyLTQuNjUtLjQzLS41LS45OC0uODgtMS42My0xLjE1LjAxLjgtLjA5IDEuNjEtLjI5IDIuNDR6Ii8+PGcgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlZlcmRhbmEsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGxldHRlci1zcGFjaW5nPSIxIj48dGV4dCB4PSI0OS4wIiB5PSIxOCI+UEFZUEFMPC90ZXh0Pjx0ZXh0IHg9IjE2MC41IiB5PSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiPlVOVEVSU1TDnFRaRU48L3RleHQ+PC9nPjwvc3ZnPg==",
+              "onClick": "echo 'https://paypal.me/madrosdk';"
+            }
+          ]
         }
       ]
     }

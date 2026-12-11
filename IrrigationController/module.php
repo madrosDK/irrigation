@@ -186,6 +186,7 @@ class IrrigationController extends IPSModule
                 'id' => $childID
             ];
         }
+        $footer = array_splice($form['actions'], -2);
         $form['actions'][] = [
             'type' => 'List',
             'caption' => 'Erkannte Zonen (' . count($rows) . ')',
@@ -200,13 +201,7 @@ class IrrigationController extends IPSModule
             ],
             'values' => $rows
         ];
-        // Die Hinweise bleiben unterhalb der dynamischen Übersichten.
-        $last = array_pop($form['actions']);
-        $overview = array_pop($form['actions']);
-        $license = array_pop($form['actions']);
-        $form['actions'][] = $last;
-        $form['actions'][] = $license;
-        $form['actions'][] = $overview;
+        $form['actions'] = array_merge($form['actions'], $footer);
         return json_encode($form, JSON_UNESCAPED_UNICODE);
     }
 

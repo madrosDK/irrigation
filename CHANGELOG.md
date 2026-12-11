@@ -1,8 +1,8 @@
 # Changelog
 
-## 5.1 – Build 32
-- Basis: Build 30 (unveränderte Push-Funktion).
-- Quellcode, Lizenz und freiwillige Unterstützung in allen drei Instanzformularen und README ergänzt.
+## 5.1 – Build 33
+- Lizenz- und Unterstützungsabschnitte aus Pergola v1.0.14 übernommen; Repository-Link angepasst.
+- Funktionsstand Build 30 unverändert.
 
 ## 5.1 – Build 30
 - Feuchtesensoren auf 48 Stunden ohne Aktualisierung überwachen; native Push-Nachricht pro Ausfall.

@@ -1,2 +1,3 @@
 ko_fi: madrosdk
-custom: ["https://paypal.me/madrosdk"]
+custom:
+  - "https://paypal.me/madrosdk"
