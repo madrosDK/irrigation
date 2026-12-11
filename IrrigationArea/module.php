@@ -305,6 +305,9 @@ class IrrigationArea extends IPSModule
                 $child = IPS_GetInstance($childID);
                 if (strcasecmp($child['ModuleInfo']['ModuleID'], '{B69A3F87-2E64-4AA0-B67E-7D84587B8A11}') === 0) {
                     IPS_SetHidden($childID, false);
+                    if (function_exists('IRRZ_UpdateVariableVisibility')) {
+                        IRRZ_UpdateVariableVisibility($childID);
+                    }
                 }
             }
         }

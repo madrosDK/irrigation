@@ -300,3 +300,6 @@ Konfigurierte Feuchte- und Regenwerte bleiben auch bei deaktivierten Kreisen und
 
 ### Build 16
 Zwei optionale Zonenventile mit individuellen Namen und Rückmeldeüberwachung. Die WebFront-Auswahl gilt ab dem nächsten Zonenstart; das laufende Ventil bleibt bis zum Abschluss fest zugeordnet. Bei gemeldetem EIN des anderen Ventils wird der Start blockiert, sofern es nicht unmittelbar AUS meldet. Sensoranzeige aus Build 15 bleibt erhalten.
+
+### Build 17
+Bei deaktivierter übergeordneter Zone bleiben Kreisname und konfigurierte Feuchtewerte sichtbar. Alle übrigen Kreisvariablen einschließlich Regenanzeige werden ausgeblendet. Beim Aktivieren wird die bisherige Sichtbarkeit wiederhergestellt. Sensoraktualisierung und Archivierung bleiben unverändert.

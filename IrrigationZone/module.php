@@ -238,10 +238,12 @@ class IrrigationZone extends IPSModule
         // Die Automatik-Einstellungen folgen dem Betriebsmodus der übergeordneten Zone.
         $areaID = IPS_GetParent($this->InstanceID);
         $automatic = false;
+        $areaEnabled = true;
         if ($areaID > 0 && IPS_InstanceExists($areaID)) {
             $area = IPS_GetInstance($areaID);
             if (strcasecmp($area['ModuleInfo']['ModuleID'], '{C6A0D3B7-3E8B-4B74-9F1D-7E5F1D5A9A21}') === 0) {
                 $automatic = (int)IPS_GetProperty($areaID, 'Mode') === 3;
+                $areaEnabled = (bool)IPS_GetProperty($areaID, 'Enabled');
             }
         }
 
@@ -265,6 +267,9 @@ class IrrigationZone extends IPSModule
             }
 
             $hide = !$enabled && !in_array($ident, $alwaysVisible, true);
+            if (!$areaEnabled) {
+                $hide = !in_array($ident, ['MoistureSensor1Value', 'MoistureSensor2Value', 'ComputedMoisture'], true);
+            }
             $hide = $hide || (isset($optional[$ident]) && !$optional[$ident]) || $ident === 'LastAction';
             IPS_SetHidden($id, $hide);
         }
