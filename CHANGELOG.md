@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1 – Build 28
+- Manuellen Einzelkreislauf separat überwachen und bei AUS mit Ventilnachlauf abschließen.
+- Zeitsteuerung und Automatik unverändert.
+
 ## 5.1 – Build 27
 - Kreisaufträge persistent speichern; AUS auch bei fehlender Laufzuordnung eines aktiven Kreises abarbeiten.
 - Fehler beim Pumpenstopp dürfen den Kreisstopp nicht verhindern.

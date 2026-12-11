@@ -25,6 +25,8 @@ class IrrigationArea extends IPSModule
         $this->RegisterPropertyString('ValveName1', 'Ventil 1');
         $this->RegisterPropertyString('ValveName2', 'Ventil 2');
         $this->RegisterAttributeString('RunValve', '');
+        $this->RegisterAttributeInteger('ManualRunCircuit', 0);
+        $this->RegisterTimer('ManualRunWatchdog', 0, 'IRRA_CheckManualRun($_IPS[\'TARGET\']);');
         $this->RegisterAttributeBoolean('ValveSelectionInitialized', false);
                 $this->RegisterPropertyInteger('ValveLeadSeconds', 0);
         $this->RegisterPropertyInteger('ValveAfterrunSeconds', 0);
@@ -410,6 +412,7 @@ class IrrigationArea extends IPSModule
         }
         $this->WriteAttributeString('RunValve', json_encode(['target' => $target, 'number' => $selected]));
          $this->SetBuffer('ManualCircuit', (string)$ManualCircuit);
+        $this->WriteAttributeInteger('ManualRunCircuit', $ManualCircuit);
         $this->SetQueue($zones);
         $this->SetBuffer('CurrentZoneID', '0');
         $this->SetValue('AreaActive', true);
@@ -458,7 +461,7 @@ class IrrigationArea extends IPSModule
 
     public function StopManualCircuit(int $CircuitID): void
     {
-        if ((int)$this->GetBuffer('ManualCircuit') === $CircuitID) {
+        if ($this->ReadAttributeInteger('ManualRunCircuit') === $CircuitID) {
             $this->StopArea(false);
             return;
         }
@@ -482,6 +485,7 @@ class IrrigationArea extends IPSModule
                 $this->SetQueue([]);
                 $this->SetBuffer('CurrentZoneID', (string)$CircuitID);
                 $this->SetBuffer('ManualCircuit', (string)$CircuitID);
+                $this->WriteAttributeInteger('ManualRunCircuit', $CircuitID);
                 $this->FinishCurrentZone();
             } else {
                 IRRZ_StopZone($CircuitID, true);
@@ -501,16 +505,8 @@ class IrrigationArea extends IPSModule
 
     public function StopArea(bool $FromMaster = false): void
     {
-        if ((int)$this->GetBuffer('ManualCircuit') > 0) {
-            $this->SetTimerInterval('StopCurrentZoneTimer', 0);
-            $this->SetTimerInterval('StartNextZoneTimer', 0);
-            $this->SetTimerInterval('ValveDelayedStartTimer', 0);
-            $this->SetTimerInterval('ValveOffTimer', 0);
-            $master = IPS_GetParent($this->InstanceID);
-            if (!$FromMaster) { $this->StopManualPumpSafely(); }
-            $this->SetQueue([]);
-            $this->SetBuffer('ManualCircuit', '0');
-            $this->FinishCurrentZone();
+        if ($this->ReadAttributeInteger('ManualRunCircuit') > 0) {
+            $this->FinishManualRun();
             return;
         }
         $this->SetTimerInterval('ValveDelayedStartTimer', 0);
@@ -566,10 +562,13 @@ class IrrigationArea extends IPSModule
         $this->SetValue('CurrentZone', $number);
         $this->SetValue('QueueCount', count($queue));
         $this->WriteLog('Starte Kreis ' . $number . ' für ' . $duration . ' Minute(n)');
-        if ((int)$this->GetBuffer('ManualCircuit') > 0) {
+        if ($this->ReadAttributeInteger('ManualRunCircuit') > 0) {
             IRR_StartPumpFromZone($master);
         }
         @IRRZ_StartZone($zoneID, true);
+        if ($this->ReadAttributeInteger('ManualRunCircuit') > 0) {
+            $this->SetTimerInterval('ManualRunWatchdog', 1000);
+        }
         $this->SetTimerInterval('StopCurrentZoneTimer', $duration * 60 * 1000);
         if (count($queue) === 0 && $this->RunHasValve() && $this->ReadPropertyInteger('ValveAfterrunSeconds') < 0) {
             $early = -$this->ReadPropertyInteger('ValveAfterrunSeconds');
@@ -580,11 +579,9 @@ class IrrigationArea extends IPSModule
     public function FinishCurrentZone(): void
     {
         $this->SetTimerInterval('StopCurrentZoneTimer', 0);
-        if ((int)$this->GetBuffer('ManualCircuit') > 0) {
-            $this->SetTimerInterval('ValveDelayedStartTimer', 0);
-            $this->SetTimerInterval('ValveOffTimer', 0);
-            $this->StopManualPumpSafely();
-            $this->SetBuffer('ManualCircuit', '0');
+        if ($this->ReadAttributeInteger('ManualRunCircuit') > 0) {
+            $this->FinishManualRun();
+            return;
         }
         $currentZoneID = (int)$this->GetBuffer('CurrentZoneID');
         if ($currentZoneID > 0 && @IPS_InstanceExists($currentZoneID)) {
@@ -599,6 +596,39 @@ class IrrigationArea extends IPSModule
         }
         $pauseSeconds = max(0, $this->ReadPropertyInteger('PauseBetweenZonesSeconds'));
         $this->SetTimerInterval('StartNextZoneTimer', max(100, $pauseSeconds * 1000));
+    }
+
+    public function CheckManualRun(): void
+    {
+        $id = $this->ReadAttributeInteger('ManualRunCircuit');
+        if ($id <= 0) {
+            $this->SetTimerInterval('ManualRunWatchdog', 0);
+            return;
+        }
+        $active = @IPS_GetObjectIDByIdent('ZoneActive', $id);
+        if (!$active || !IPS_VariableExists($active) || !GetValue($active)) {
+            $this->FinishManualRun();
+        }
+    }
+
+    private function FinishManualRun(): void
+    {
+        $id = $this->ReadAttributeInteger('ManualRunCircuit');
+        $this->SetTimerInterval('ManualRunWatchdog', 0);
+        foreach (['StartNextZoneTimer', 'StopCurrentZoneTimer', 'ValveDelayedStartTimer', 'ValveOffTimer', 'AreaFinishTimer'] as $timer) {
+            $this->SetTimerInterval($timer, 0);
+        }
+        $this->SetQueue([]);
+        $this->StopManualPumpSafely();
+        try {
+            if ($id > 0 && IPS_InstanceExists($id)) { IRRZ_StopZone($id, true); }
+        } catch (Throwable $e) {
+            $this->WriteLog('Manueller Kreisstopp: ' . $e->getMessage());
+        } finally {
+            $this->WriteAttributeInteger('ManualRunCircuit', 0);
+            $this->SetBuffer('ManualCircuit', '0');
+            $this->FinishArea();
+        }
     }
 
     private function FinishArea(): void
