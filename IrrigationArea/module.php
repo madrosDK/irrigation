@@ -281,7 +281,10 @@ class IrrigationArea extends IPSModule
             }
 
             if (@IPS_InstanceExists($childID)) {
-                IPS_SetHidden($childID, !$enabled);
+                $child = IPS_GetInstance($childID);
+                if (strcasecmp($child['ModuleInfo']['ModuleID'], '{B69A3F87-2E64-4AA0-B67E-7D84587B8A11}') === 0) {
+                    IPS_SetHidden($childID, false);
+                }
             }
         }
 
@@ -649,11 +652,11 @@ class IrrigationArea extends IPSModule
         try {
             if (function_exists('IRRZ_GetDurationMinutes')) {
                 $duration = @IRRZ_GetDurationMinutes($zoneID);
-                if (is_int($duration)) { return $duration; }
+                if (is_int($duration)) { return max(1, min(120, $duration)); }
             }
             if (@IPS_InstanceExists($zoneID)) {
                 $duration = @IPS_GetProperty($zoneID, 'Duration');
-                if (is_numeric($duration)) { return (int)$duration; }
+                if (is_numeric($duration)) { return max(1, min(120, (int)$duration)); }
             }
         } catch (Throwable $e) {}
         return 0;

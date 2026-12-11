@@ -1,6 +1,6 @@
 # Irrigation (IP-Symcon)
 
-**Version 5.0**
+**Version 5.1**
 
 ---
 
@@ -290,3 +290,10 @@ Feuchteschwelle, Feuchteauswertung, Automatik: Bewässern und Entscheidung sind 
 
 ### Build 13 – Strukturübersichten
 Kreis- und Zonenübersicht im WebFront ausgeblendet, bestehende Variablen bleiben erhalten. Erkannte Kinder werden mit Nummer, Name und Objekt-ID im jeweiligen Konfigurationsformular angezeigt (Stand beim Öffnen). Die Erkennungsgrenzen und Bewässerungslogik bleiben unverändert.
+
+### Build 14 – Beregnungsdauer
+Beregnungsdauer je Kreis auf 1 bis 120 Minuten begrenzt, Schrittweite 1 Minute. Bestehende Werte außerhalb des Bereichs werden begrenzt. Das vorhandene Variablenprofil wird beim Update angepasst.
+
+## Sensoranzeige
+
+Konfigurierte Feuchte- und Regenwerte bleiben auch bei deaktivierten Kreisen und Zonen sichtbar. Die Sensoraktualisierung bleibt unabhängig von der Freigabe der Bewässerung aktiv.

@@ -94,6 +94,14 @@ class IrrigationZone extends IPSModule
             return;
         }
 
+        IPS_SetVariableProfileValues('IRR.Minutes', 1, 120, 1);
+        $duration = $this->ReadPropertyInteger('Duration');
+        if ($duration < 1 || $duration > 120) {
+            IPS_SetProperty($this->InstanceID, 'Duration', max(1, min(120, $duration)));
+            IPS_ApplyChanges($this->InstanceID);
+            return;
+        }
+
         $number = $this->ReadPropertyInteger('ZoneNumber');
         if ($number < 1 || $number > 10) {
             IPS_SetProperty($this->InstanceID, 'ZoneNumber', max(1, min(10, $number)));
@@ -156,7 +164,7 @@ class IrrigationZone extends IPSModule
                 break;
 
             case 'DurationMinutes':
-                IPS_SetProperty($this->InstanceID, 'Duration', max(1, (int) $Value));
+                IPS_SetProperty($this->InstanceID, 'Duration', max(1, min(120, (int) $Value)));
                 IPS_ApplyChanges($this->InstanceID);
                 break;
 
@@ -199,7 +207,11 @@ class IrrigationZone extends IPSModule
 
         $alwaysVisible = [
             'Enabled',
-            'ZoneNumber'
+            'ZoneNumber',
+            'MoistureSensor1Value',
+            'MoistureSensor2Value',
+            'RainLast24hValue',
+            'ComputedMoisture'
         ];
 
         $allVariables = [
@@ -546,7 +558,7 @@ class IrrigationZone extends IPSModule
 
     public function GetDurationMinutes(): int
     {
-        return $this->ReadPropertyInteger('Duration');
+        return max(1, min(120, $this->ReadPropertyInteger('Duration')));
     }
 
     private function IsAnotherAreaOrZoneActiveGlobally(): bool
@@ -1023,9 +1035,10 @@ class IrrigationZone extends IPSModule
     {
         if (!IPS_VariableProfileExists('IRR.Minutes')) {
             IPS_CreateVariableProfile('IRR.Minutes', VARIABLETYPE_INTEGER);
-            IPS_SetVariableProfileValues('IRR.Minutes', 0, 720, 1);
             IPS_SetVariableProfileText('IRR.Minutes', '', ' min');
         }
+
+        IPS_SetVariableProfileValues('IRR.Minutes', 1, 120, 1);
 
         if (!IPS_VariableProfileExists('IRR.Percent')) {
             IPS_CreateVariableProfile('IRR.Percent', VARIABLETYPE_INTEGER);
