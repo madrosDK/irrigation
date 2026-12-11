@@ -183,17 +183,8 @@ class IrrigationZone extends IPSModule
                 break;
 
             case 'ZoneActive':
-                if ((bool) $Value) {
-                    if ($this->IsAnotherAreaOrZoneActiveGlobally()) {
-                        $this->WriteLog('Start blockiert: Eine andere Zone oder ein anderer Kreis läuft bereits');
-                        $this->SetValue('ZoneActive', false);
-                        return;
-                    }
-
-                    IRRA_StartArea(IPS_GetParent($this->InstanceID), false, $this->InstanceID);
-                } else {
-                    IRRA_StopManualCircuit(IPS_GetParent($this->InstanceID), $this->InstanceID);
-                }
+                // Die Zone führt den Auftrag zeitversetzt aus, ohne Rückruf in RequestAction.
+                IRRA_RequestCircuitCommand(IPS_GetParent($this->InstanceID), $this->InstanceID, (bool)$Value);
                 break;
 
             default:
@@ -365,6 +356,16 @@ class IrrigationZone extends IPSModule
         $this->SetValue('DecisionText', $msg);
         $this->Debug('ShouldWater', $msg);
         return false;
+    }
+
+    public function StartManualCircuit(): void
+    {
+        $this->RequestAction('ZoneActive', true);
+    }
+
+    public function StopManualCircuit(): void
+    {
+        $this->RequestAction('ZoneActive', false);
     }
 
     public function StartZone(bool $FromMaster = false): void

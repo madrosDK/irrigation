@@ -441,7 +441,7 @@ class IrrigationController extends IPSModule
         $this->SetValue('QueueCount', count($queue));
 
         $this->WriteLog('Starte Zone ' . $areaNumber);
-        @IRRA_StartArea($areaID, true);
+        @IRRA_StartArea($areaID, true, 0);
         $this->SchedulePumpEarlyOff();
     }
 

@@ -119,12 +119,12 @@
     {
       "type": "Button",
       "caption": "Kreis manuell starten",
-      "onClick": "IRRZ_StartZone($id);"
+      "onClick": "IRRZ_StartManualCircuit($id);"
     },
     {
       "type": "Button",
       "caption": "Kreis stoppen",
-      "onClick": "IRRZ_StopZone($id);"
+      "onClick": "IRRZ_StopManualCircuit($id);"
     }
   ],
   "status": [

@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.1 – Build 26
+- Konfigurationsbuttons für manuelle Kreissteuerung verwenden dieselbe zeitversetzte Start-/Stopplogik wie das WebFront.
+- Zonenaufrufe über generierte Schnittstellen übergeben sämtliche erforderlichen Parameter explizit.
+
+## 5.1 – Build 25
+- Einzelkreis-Ein/Aus zeitversetzt in der Zone abarbeiten, um synchrone Rückrufe zu vermeiden.
+- AUS beendet manuelle Bewässerung vorzeitig und verwirft ausstehende Starts; laufende automatische Kreise können ebenfalls vorzeitig beendet werden.
+
 ## 5.1 – Build 24
 - Manueller Einzelkreis endet automatisch nach der eingestellten Beregnungsdauer.
 - Pumpe und Kreis werden abgeschaltet, Ventilnachlauf bleibt wirksam.

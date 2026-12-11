@@ -53,6 +53,7 @@ class IrrigationArea extends IPSModule
         $this->RegisterVariableString('LastAction', 'Letzte 10 Aktionen', '~HTMLBox', 90);
         $this->RegisterVariableString('ZoneOverview', 'Kreisübersicht', '~HTMLBox', 100);
 
+        $this->RegisterTimer('CircuitCommandTimer', 0, 'IRRA_ProcessCircuitCommands($_IPS[\'TARGET\']);');
         $this->RegisterTimer('StopCurrentZoneTimer', 0, 'IRRA_FinishCurrentZone($_IPS[\'TARGET\']);');
         $this->RegisterTimer('StartNextZoneTimer', 0, 'IRRA_StartNextZone($_IPS[\'TARGET\']);');
         $this->RegisterTimer('ValveOffTimer', 0, 'IRRA_CloseValve($_IPS[\'TARGET\']);');
@@ -428,15 +429,53 @@ class IrrigationArea extends IPSModule
         }
     }
 
+    // WebFront-Aufrufe dürfen nicht synchron in den aufrufenden Kreis zurückrufen.
+    public function RequestCircuitCommand(int $CircuitID, bool $State): void
+    {
+        if ($CircuitID <= 0 || !IPS_InstanceExists($CircuitID) || IPS_GetParent($CircuitID) !== $this->InstanceID) { return; }
+        $commands = json_decode($this->GetBuffer('CircuitCommands'), true);
+        if (!is_array($commands)) { $commands = []; }
+        $commands[$CircuitID] = $State;
+        $this->SetBuffer('CircuitCommands', json_encode($commands));
+        $this->SetTimerInterval('CircuitCommandTimer', 100);
+    }
+
+    public function ProcessCircuitCommands(): void
+    {
+        $this->SetTimerInterval('CircuitCommandTimer', 0);
+        $commands = json_decode($this->GetBuffer('CircuitCommands'), true);
+        $this->SetBuffer('CircuitCommands', '{}');
+        if (!is_array($commands)) { return; }
+        // AUS zuerst abarbeiten.
+        foreach ($commands as $id => $state) {
+            if (!$state) { $this->StopManualCircuit((int)$id); }
+        }
+        foreach ($commands as $id => $state) {
+            if ($state && !$this->GetValue('AreaActive')) { $this->StartArea(false, (int)$id); }
+        }
+    }
+
     public function StopManualCircuit(int $CircuitID): void
     {
-        if ((int)$this->GetBuffer('ManualCircuit') !== $CircuitID) { return; }
-        $this->StopArea(false);
+        if ((int)$this->GetBuffer('ManualCircuit') === $CircuitID) {
+            $this->StopArea(false);
+            return;
+        }
+        // Auch einen durch Zeitsteuerung oder Automatik laufenden Kreis stoppen.
+        if ((int)$this->GetBuffer('CurrentZoneID') === $CircuitID) {
+            $this->FinishCurrentZone();
+            return;
+        }
+        $queue = $this->GetQueue();
+        if (in_array($CircuitID, $queue, true)) {
+            $this->SetQueue(array_values(array_diff($queue, [$CircuitID])));
+        }
     }
 
     public function StopArea(bool $FromMaster = false): void
     {
         if ((int)$this->GetBuffer('ManualCircuit') > 0) {
+            $this->SetTimerInterval('StopCurrentZoneTimer', 0);
             $this->SetTimerInterval('StartNextZoneTimer', 0);
             $this->SetTimerInterval('ValveDelayedStartTimer', 0);
             $this->SetTimerInterval('ValveOffTimer', 0);

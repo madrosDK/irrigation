@@ -106,12 +106,12 @@
     {
       "type": "Button",
       "caption": "Zone starten",
-      "onClick": "IRRA_StartArea($id);"
+      "onClick": "IRRA_StartArea($id, false, 0);"
     },
     {
       "type": "Button",
       "caption": "Zone stoppen",
-      "onClick": "IRRA_StopArea($id);"
+      "onClick": "IRRA_StopArea($id, false);"
     }
   ],
   "status": [
