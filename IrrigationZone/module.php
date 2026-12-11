@@ -40,6 +40,7 @@ class IrrigationZone extends IPSModule
 
         // Kompatibilität zu alten V3.1-Konfigurationen
 
+        $this->RegisterTimer('ActuatorFeedbackTimer', 0, 'IRRZ_SyncActuatorFeedback($_IPS[\'TARGET\']);');
         $this->RegisterProfiles();
 
         $this->RegisterVariableBoolean('Enabled', 'Kreis aktiv', '~Switch', 10);
@@ -123,6 +124,8 @@ class IrrigationZone extends IPSModule
         $this->SetValue('MoistureModeValue', $this->ReadPropertyInteger('MoistureMode'));
 
         $this->RegisterSourceMessages();
+        $this->SyncActuatorFeedback();
+        $this->SetTimerInterval('ActuatorFeedbackTimer', 2000);
         $this->RefreshValues();
         $this->UpdateVariableVisibility();
         $this->UpdateStatus();
@@ -419,8 +422,7 @@ class IrrigationZone extends IPSModule
             }
         }
 
-        $this->SetValue('Actuator1Active', $actuator1Switched);
-        $this->SetValue('Actuator2Active', $actuator2Switched);
+        $this->SyncActuatorFeedback();
         $this->SetValue('ZoneActive', $actuator1Switched || $actuator2Switched);
 
         $this->WriteLog('Kreis ' . $this->ReadPropertyInteger('ZoneNumber') . ' gestartet');
@@ -488,13 +490,9 @@ class IrrigationZone extends IPSModule
             $this->SetZoneActuatorState(2, false);
         }
 
-        $this->SetValue('Actuator1Active', false);
-        $this->SetValue('Actuator2Active', false);
+        $this->SyncActuatorFeedback();
         $this->SetValue('ZoneActive', false);
 
-        // Sicherheit: nach Stop keine alten Schaltvariablen merken.
-        $this->SetBuffer('Actuator1SwitchVariableID', '0');
-        $this->SetBuffer('Actuator2SwitchVariableID', '0');
 
         $this->WriteLog('Kreis ' . $this->ReadPropertyInteger('ZoneNumber') . ' gestoppt');
     }
@@ -826,6 +824,7 @@ class IrrigationZone extends IPSModule
                 'ActuatorNumber' => $actuatorNumber
             ]);
 
+            if ($actuatorNumber > 0) { $this->SetBuffer($bufferIdent, (string)$switchVariableID); }
             try {
                 RequestAction($switchVariableID, $state);
                 $this->Debug('SetActuatorState.RequestAction.Success', [
@@ -835,11 +834,7 @@ class IrrigationZone extends IPSModule
                 ]);
 
                 if ($actuatorNumber > 0) {
-                    if ($state) {
-                        $this->SetBuffer($bufferIdent, (string) $switchVariableID);
-                    } else {
-                        $this->SetBuffer($bufferIdent, '0');
-                    }
+                    $this->SetBuffer($bufferIdent, (string) $switchVariableID);
                 }
 
                 $this->NotifyMasterActuatorCheck($switchVariableID, $state, $actuatorNumber);
@@ -984,6 +979,21 @@ class IrrigationZone extends IPSModule
         }
 
         return $candidates[0];
+    }
+
+    public function SyncActuatorFeedback(): void
+    {
+        foreach ([1, 2] as $number) {
+            $target = $this->GetActuatorTargetID($number);
+            $id = (int)$this->GetBuffer('Actuator' . $number . 'SwitchVariableID');
+            if ($id <= 0 || !IPS_VariableExists($id)) {
+                $id = $target > 0 ? $this->FindSwitchVariable($target) : 0;
+                if ($id > 0) { $this->SetBuffer('Actuator' . $number . 'SwitchVariableID', (string)$id); }
+            }
+            $active = $id > 0 && IPS_VariableExists($id) && (bool)GetValue($id);
+            $ident = 'Actuator' . $number . 'Active';
+            if ((bool)$this->GetValue($ident) !== $active) { $this->SetValue($ident, $active); }
+        }
     }
 
     private function RegisterSourceMessages(): void

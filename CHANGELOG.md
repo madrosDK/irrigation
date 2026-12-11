@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1 – Build 29
+- Ventil- und Kreisaktorstatus alle zwei Sekunden aus den gemeldeten Schaltvariablen aktualisieren, unabhängig von der Schaltüberwachung.
+- Ablaufstatus und Aktorrückmeldung getrennt halten.
+
 ## 5.1 – Build 28
 - Manuellen Einzelkreislauf separat überwachen und bei AUS mit Ventilnachlauf abschließen.
 - Zeitsteuerung und Automatik unverändert.

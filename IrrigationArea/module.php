@@ -26,6 +26,7 @@ class IrrigationArea extends IPSModule
         $this->RegisterPropertyString('ValveName2', 'Ventil 2');
         $this->RegisterAttributeString('RunValve', '');
         $this->RegisterAttributeInteger('ManualRunCircuit', 0);
+        $this->RegisterTimer('ValveFeedbackTimer', 0, 'IRRA_SyncValveFeedback($_IPS[\'TARGET\']);');
         $this->RegisterTimer('ManualRunWatchdog', 0, 'IRRA_CheckManualRun($_IPS[\'TARGET\']);');
         $this->RegisterAttributeBoolean('ValveSelectionInitialized', false);
                 $this->RegisterPropertyInteger('ValveLeadSeconds', 0);
@@ -120,6 +121,8 @@ class IrrigationArea extends IPSModule
         $this->MaintainWeekplan('ScheduleAuto', 'Automatik');
         $this->UpdateWeekplanVisibility();
 
+        $this->SyncValveFeedback();
+        $this->SetTimerInterval('ValveFeedbackTimer', 2000);
         $this->RefreshZones();
         $this->UpdateStatus();
         $lastActionID = @$this->GetIDForIdent('LastAction');
@@ -718,9 +721,22 @@ class IrrigationArea extends IPSModule
         $target = (int)($run['target'] ?? $this->ValveTarget($number));
         if ($target && IPS_VariableExists($target)) {
             $this->SwitchValve($target, $state, $number);
-            $this->SetValue('ValveActive', (bool)GetValue($target));
-        } else {
-            $this->SetValue('ValveActive', false);
+        }
+        $this->SyncValveFeedback();
+    }
+
+    public function SyncValveFeedback(): void
+    {
+        $run = json_decode($this->ReadAttributeString('RunValve'), true);
+        $targets = [$this->ValveTarget(1), $this->ValveTarget(2), (int)($run['target'] ?? 0)];
+        $active = false;
+        foreach (array_unique($targets) as $target) {
+            if ($target > 0 && IPS_VariableExists($target) && (bool)GetValue($target)) {
+                $active = true;
+            }
+        }
+        if ((bool)$this->GetValue('ValveActive') !== $active) {
+            $this->SetValue('ValveActive', $active);
         }
     }
 
