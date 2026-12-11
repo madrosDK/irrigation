@@ -309,3 +309,6 @@ Bei deaktivierter Zone wird auch die berechnete Feuchte ausgeblendet. Nur Kreisn
 
 ### Build 19
 Bei deaktiviertem Kreis bleiben nur die Kreisfreigabe (bei aktiver Zone) und konfigurierte Feuchtesensorwerte sichtbar. Kreisnummer, berechnete Feuchte und Regenanzeige werden ausgeblendet. Bei deaktivierter Zone bleibt auch die Kreisfreigabe verborgen. Sensoraktualisierung und Archivierung bleiben unverändert.
+
+### Build 20
+Zonenventilauswahl Aus auch bei nur einem konfigurierten Ventil. Aus gilt ab dem nächsten Zonenstart und überspringt Ventilschaltung sowie Ventilvor- und -nachlauf. Bestehende Auswahl bleibt erhalten.

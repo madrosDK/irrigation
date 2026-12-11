@@ -25,6 +25,7 @@ class IrrigationArea extends IPSModule
         $this->RegisterPropertyString('ValveName1', 'Ventil 1');
         $this->RegisterPropertyString('ValveName2', 'Ventil 2');
         $this->RegisterAttributeString('RunValve', '');
+        $this->RegisterAttributeBoolean('ValveSelectionInitialized', false);
                 $this->RegisterPropertyInteger('ValveLeadSeconds', 0);
         $this->RegisterPropertyInteger('ValveAfterrunSeconds', 0);
 
@@ -90,11 +91,18 @@ class IrrigationArea extends IPSModule
 
         $profile = 'IRR.Valve.' . $this->InstanceID;
         if (!IPS_VariableProfileExists($profile)) { IPS_CreateVariableProfile($profile, VARIABLETYPE_INTEGER); }
-        IPS_SetVariableProfileValues($profile, 1, 2, 1);
+        IPS_SetVariableProfileValues($profile, 0, 2, 1);
+        IPS_SetVariableProfileAssociation($profile, 0, 'Aus', '', -1);
         foreach ([1, 2] as $n) {
-            IPS_SetVariableProfileAssociation($profile, $n, $this->ReadPropertyString('ValveName' . $n) ?: 'Ventil ' . $n, '', -1);
+            IPS_SetVariableProfileAssociation($profile, $n, $this->ValveInstance($n) ? ($this->ReadPropertyString('ValveName' . $n) ?: 'Ventil ' . $n) : '', '', -1);
         }
         IPS_SetVariableCustomProfile($this->GetIDForIdent('ValveSelection'), $profile);
+        if (!$this->ReadAttributeBoolean('ValveSelectionInitialized')) {
+            if ((int)$this->GetValue('ValveSelection') === 0) {
+                $this->SetValue('ValveSelection', $this->ValveInstance(1) ? 1 : ($this->ValveInstance(2) ? 2 : 0));
+            }
+            $this->WriteAttributeBoolean('ValveSelectionInitialized', true);
+        }
         $this->SetValue('ValveSelection', $this->SelectedValve());
         $this->MaintainWeekplan('ScheduleTimer', 'Zeitsteuerung');
         $this->MaintainWeekplan('ScheduleAuto', 'Automatik');
@@ -181,7 +189,7 @@ class IrrigationArea extends IPSModule
                 IPS_ApplyChanges($this->InstanceID);
                 break;
             case 'ValveSelection':
-                if (in_array((int)$Value, [1, 2], true) && $this->ValveInstance((int)$Value) > 0) {
+                if (((int)$Value === 0 || (in_array((int)$Value, [1, 2], true) && $this->ValveInstance((int)$Value) > 0))) {
                     $this->SetValue('ValveSelection', (int)$Value);
                 }
                 break;
@@ -288,7 +296,7 @@ class IrrigationArea extends IPSModule
                 $hide = $hide || (!$this->ValveInstance(1) && !$this->ValveInstance(2));
             }
 
-            if ($ident === 'ValveSelection') { $hide = !$this->ValveInstance(1) || !$this->ValveInstance(2); }
+            if ($ident === 'ValveSelection') { $hide = !$this->ValveInstance(1) && !$this->ValveInstance(2); }
             if (in_array($ident, ['LastAction', 'ZoneOverview'], true)) {
                 $hide = true;
             }
@@ -376,7 +384,7 @@ class IrrigationArea extends IPSModule
         }
         $selected = $this->SelectedValve();
         $target = $this->ValveTarget($selected);
-        $other = $this->ValveTarget(3 - $selected);
+        $other = $selected === 0 ? 0 : $this->ValveTarget(3 - $selected);
         if (($this->ValveInstance($selected) && !$target) || ($this->ValveInstance(3 - $selected) && !$other) || ($target && $target === $other)) {
             $this->WriteLog('Start blockiert: Zonenventile ungültig oder identisch');
             if ($FromMaster) { $this->NotifyMasterFinished(); }
@@ -400,7 +408,7 @@ class IrrigationArea extends IPSModule
         $this->SetTimerInterval('ValveOffTimer', 0);
         $this->SetTimerInterval('AreaFinishTimer', 0);
         $this->SetTimerInterval('ValveDelayedStartTimer', 0);
-        $lead = $this->ReadPropertyInteger('ValveLeadSeconds');
+        $lead = $target ? $this->ReadPropertyInteger('ValveLeadSeconds') : 0;
         if ($lead >= 0) {
             $this->SetValveState(true);
             $this->SetTimerInterval('StartNextZoneTimer', max(100, $lead * 1000));
@@ -467,7 +475,7 @@ class IrrigationArea extends IPSModule
         $this->WriteLog('Starte Kreis ' . $number . ' für ' . $duration . ' Minute(n)');
         @IRRZ_StartZone($zoneID, true);
         $this->SetTimerInterval('StopCurrentZoneTimer', $duration * 60 * 1000);
-        if (count($queue) === 0 && $this->ReadPropertyInteger('ValveAfterrunSeconds') < 0) {
+        if (count($queue) === 0 && $this->RunHasValve() && $this->ReadPropertyInteger('ValveAfterrunSeconds') < 0) {
             $early = -$this->ReadPropertyInteger('ValveAfterrunSeconds');
             $this->SetTimerInterval('ValveOffTimer', max(100, ($duration * 60 - $early) * 1000));
         }
@@ -503,7 +511,7 @@ class IrrigationArea extends IPSModule
         $this->SetValue('CurrentZone', 0);
         $this->SetValue('QueueCount', 0);
         $this->WriteLog('Zone abgeschlossen');
-        $afterrun = max(0, $this->ReadPropertyInteger('ValveAfterrunSeconds'));
+        $afterrun = $this->RunHasValve() ? max(0, $this->ReadPropertyInteger('ValveAfterrunSeconds')) : 0;
         if ($afterrun > 0) {
             $this->SetTimerInterval('AreaFinishTimer', $afterrun * 1000);
         } else {
@@ -541,14 +549,16 @@ class IrrigationArea extends IPSModule
 
     private function ValveInstance(int $number): int
     {
+        if (!in_array($number, [1, 2], true)) { return 0; }
         $id = $this->ReadPropertyInteger($number === 2 ? 'ValveInstance2' : 'ValveInstance');
         return $id > 0 && IPS_InstanceExists($id) ? $id : 0;
     }
 
     private function SelectedValve(): int
     {
-        $n = (int)$this->GetValue('ValveSelection') === 2 ? 2 : 1;
-        return !$this->ValveInstance($n) && $this->ValveInstance(3 - $n) ? 3 - $n : $n;
+        $n = (int)$this->GetValue('ValveSelection');
+        if ($n === 0) { return 0; }
+        return $this->ValveInstance($n) ? $n : ($this->ValveInstance(3 - $n) ? 3 - $n : 0);
     }
 
     private function ValveTarget(int $number): int
@@ -561,6 +571,12 @@ class IrrigationArea extends IPSModule
             if ($v['VariableType'] === VARIABLETYPE_BOOLEAN && ($v['VariableAction'] > 0 || $v['VariableCustomAction'] > 0)) { return $id; }
         }
         return 0;
+    }
+
+    private function RunHasValve(): bool
+    {
+        $run = json_decode($this->ReadAttributeString('RunValve'), true);
+        return (int)($run['target'] ?? 0) > 0;
     }
 
     private function SetValveState(bool $state): void
@@ -847,8 +863,10 @@ class IrrigationArea extends IPSModule
             $durationSeconds += (count($zones) - 1) * $pauseSeconds;
         }
 
-        $durationSeconds += max(0, $this->ReadPropertyInteger('ValveLeadSeconds'));
-        $durationSeconds += max(0, $this->ReadPropertyInteger('ValveAfterrunSeconds'));
+        if ($this->SelectedValve() !== 0) {
+            $durationSeconds += max(0, $this->ReadPropertyInteger('ValveLeadSeconds'));
+            $durationSeconds += max(0, $this->ReadPropertyInteger('ValveAfterrunSeconds'));
+        }
         return $durationSeconds;
     }
 
