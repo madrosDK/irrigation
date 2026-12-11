@@ -316,3 +316,6 @@ Zonenventilauswahl Aus auch bei nur einem konfigurierten Ventil. Aus gilt ab dem
 
 ### Build 21
 Die Ventilauswahl enthält ausschließlich Aus und tatsächlich konfigurierte Ventile. Alte Profilzuordnungen werden entfernt; individuelle Namen und gespeicherte gültige Auswahl bleiben erhalten.
+
+## Feuchtigkeitssensor-Überwachung
+Der Master prüft jede Minute die konfigurierten Feuchtesensorvariablen (auch bei deaktivierten Kreisen und Zonen). Nach 48 Stunden ohne Aktualisierung wird eine native Push-Nachricht mit Instanzname gesendet. Gleiche Messwerte zählen als Aktualisierung. Pro Ausfall wird einmal benachrichtigt; nach einem neuen Empfang beginnt die Überwachung erneut. Bei fehlgeschlagener Übergabe wird stündlich erneut versucht. Push-Instanz im Master konfigurieren und mit dem Testbutton prüfen.

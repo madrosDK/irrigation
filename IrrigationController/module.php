@@ -31,6 +31,7 @@ class IrrigationController extends IPSModule
         $this->RegisterPropertyInteger('ActuatorFailureMode', 1); // 0=protokollieren, 1=stoppen
         $this->RegisterPropertyInteger('NotificationMode', 0); // 0=keine, 1=Push, 2=Telegram, 3=beide
         $this->RegisterPropertyInteger('PushInstance', 0);
+        $this->RegisterPropertyBoolean('MonitorMoistureSensors', true);
         $this->RegisterPropertyInteger('TelegramScript', 0);
 
         $this->RegisterProfiles();
@@ -82,6 +83,8 @@ class IrrigationController extends IPSModule
         $this->RegisterAttributeBoolean('SequenceStopping', false);
         $this->RegisterAttributeString('ActuatorChecks', '[]');
         $this->RegisterAttributeString('ActuatorErrors', '[]');
+        $this->RegisterAttributeString('MoistureAlerts', '{}');
+        $this->RegisterTimer('MoistureWatchdog', 0, 'IRR_CheckMoistureSensors($_IPS[\'TARGET\']);');
         $this->Debug('Create', 'Master v5 initialisiert');
     }
 
@@ -144,6 +147,7 @@ class IrrigationController extends IPSModule
             }
         }
 
+        $this->SetTimerInterval('MoistureWatchdog', $this->ReadPropertyBoolean('MonitorMoistureSensors') ? 60000 : 0);
         $this->RefreshAreas();
         $this->UpdateStatus();
         // Nach Modulupdates sind Kindmodule unter Umstaenden noch nicht geladen.
@@ -952,6 +956,76 @@ class IrrigationController extends IPSModule
                 $this->WriteLog('Sequenz nach Schaltfehler gestoppt');
             }
         }
+    }
+
+    public function TestPushNotification(): void
+    {
+        if (!$this->SendNativePush('Bewässerung – Test', 'Die IP-Symcon Push-Benachrichtigung funktioniert.')) {
+            echo 'Push fehlgeschlagen. Bitte Push-Instanz und Konfiguration prüfen.';
+            return;
+        }
+        echo 'Testnachricht an IP-Symcon übergeben.';
+    }
+
+    private function SendNativePush(string $title, string $message): bool
+    {
+        $instance = $this->ReadPropertyInteger('PushInstance');
+        if ($instance <= 0 || !IPS_InstanceExists($instance)) {
+            $this->SendDebug('Push', 'Keine gültige Push-Instanz konfiguriert', 0);
+            return false;
+        }
+        try {
+            if (function_exists('IPS_SendNotification')) {
+                return @IPS_SendNotification($instance, $title, $message, '', 0) !== false;
+            }
+            if (function_exists('WFC_PushNotification')) {
+                return @WFC_PushNotification($instance, $title, $message, '', 0) !== false;
+            }
+        } catch (Throwable $e) {
+            $this->SendDebug('Push', $e->getMessage(), 0);
+        }
+        return false;
+    }
+
+    public function CheckMoistureSensors(): void
+    {
+        if (!$this->ReadPropertyBoolean('MonitorMoistureSensors')) { return; }
+        $sensors = [];
+        foreach (IPS_GetChildrenIDs($this->InstanceID) as $area) {
+            if (!IPS_InstanceExists($area) || strcasecmp(IPS_GetInstance($area)['ModuleInfo']['ModuleID'], self::MODULE_ID_AREA) !== 0) { continue; }
+            foreach (IPS_GetChildrenIDs($area) as $circuit) {
+                if (!IPS_InstanceExists($circuit) || strcasecmp(IPS_GetInstance($circuit)['ModuleInfo']['ModuleID'], '{B69A3F87-2E64-4AA0-B67E-7D84587B8A11}') !== 0) { continue; }
+                foreach (['MoistureSensor1', 'MoistureSensor2'] as $property) {
+                    $id = (int)IPS_GetProperty($circuit, $property);
+                    if ($id > 0 && IPS_VariableExists($id)) { $sensors[$id] = true; }
+                }
+            }
+        }
+        $previous = json_decode($this->ReadAttributeString('MoistureAlerts'), true);
+        if (!is_array($previous)) { $previous = []; }
+        $next = [];
+        foreach ($sensors as $id => $_) {
+            if (!IPS_VariableExists($id)) { continue; }
+            $updated = (int)IPS_GetVariable($id)['VariableUpdated'];
+            if (time() - $updated < 172800) { continue; }
+            $old = $previous[$id] ?? [];
+            if (($old['updated'] ?? -1) === $updated) {
+                $state = $old;
+            } else {
+                $parent = IPS_GetParent($id);
+                while ($parent > 0 && !IPS_InstanceExists($parent)) { $parent = IPS_GetParent($parent); }
+                $name = $parent > 0 ? IPS_GetName($parent) : IPS_GetName($id);
+                $message = $name . ' (ID ' . $id . '): seit mindestens 48 Stunden keine Aktualisierung. Letzter Empfang: ' . ($updated > 0 ? date('d.m.Y H:i:s', $updated) : 'unbekannt');
+                $state = ['updated' => $updated, 'sent' => false, 'attempt' => 0, 'message' => $message];
+                $this->WriteLog('SENSORFEHLER: ' . $message);
+            }
+            if (!$state['sent'] && time() - $state['attempt'] >= 3600) {
+                $state['attempt'] = time();
+                $state['sent'] = $this->SendNativePush('Bewässerung – Feuchtigkeitssensor', $state['message']);
+            }
+            $next[$id] = $state;
+        }
+        $this->WriteAttributeString('MoistureAlerts', json_encode($next));
     }
 
     private function RecordActuatorError(string $message): void

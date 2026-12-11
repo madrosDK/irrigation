@@ -140,6 +140,26 @@
           "caption": "Telegram-Sendescript (Parameter TITLE und MESSAGE)"
         }
       ]
+    },
+    {
+      "type": "ExpansionPanel",
+      "caption": "Feuchtigkeitssensoren – Überwachung",
+      "items": [
+        {
+          "type": "CheckBox",
+          "name": "MonitorMoistureSensors",
+          "caption": "Bei 48 Stunden ohne Aktualisierung IP-Symcon Push senden"
+        },
+        {
+          "type": "Label",
+          "caption": "Verwendet die oben konfigurierte Push-Instanz, unabhängig von der Benachrichtigungsart für Schaltfehler. Pro Ausfall eine Nachricht."
+        },
+        {
+          "type": "Button",
+          "caption": "IP-Symcon Push testen",
+          "onClick": "IRR_TestPushNotification($id);"
+        }
+      ]
     }
   ],
   "actions": [

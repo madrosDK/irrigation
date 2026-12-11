@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1 – Build 30
+- Feuchtesensoren auf 48 Stunden ohne Aktualisierung überwachen; native Push-Nachricht pro Ausfall.
+- Push-Test im Master.
+
 ## 5.1 – Build 29
 - Ventil- und Kreisaktorstatus alle zwei Sekunden aus den gemeldeten Schaltvariablen aktualisieren, unabhängig von der Schaltüberwachung.
 - Ablaufstatus und Aktorrückmeldung getrennt halten.
