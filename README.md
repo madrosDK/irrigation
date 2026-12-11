@@ -296,10 +296,13 @@ Beregnungsdauer je Kreis auf 1 bis 120 Minuten begrenzt, Schrittweite 1 Minute. 
 
 ## Sensoranzeige
 
-Konfigurierte Feuchte- und Regenwerte bleiben auch bei deaktivierten Kreisen und Zonen sichtbar. Die Sensoraktualisierung bleibt unabhängig von der Freigabe der Bewässerung aktiv.
+Bei deaktivierter Zone bleiben ausschließlich die konfigurierten Feuchtesensorwerte und der Kreisname sichtbar. Die Sensoraktualisierung bleibt unabhängig von der Freigabe der Bewässerung aktiv.
 
 ### Build 16
 Zwei optionale Zonenventile mit individuellen Namen und Rückmeldeüberwachung. Die WebFront-Auswahl gilt ab dem nächsten Zonenstart; das laufende Ventil bleibt bis zum Abschluss fest zugeordnet. Bei gemeldetem EIN des anderen Ventils wird der Start blockiert, sofern es nicht unmittelbar AUS meldet. Sensoranzeige aus Build 15 bleibt erhalten.
 
 ### Build 17
 Bei deaktivierter übergeordneter Zone bleiben Kreisname und konfigurierte Feuchtewerte sichtbar. Alle übrigen Kreisvariablen einschließlich Regenanzeige werden ausgeblendet. Beim Aktivieren wird die bisherige Sichtbarkeit wiederhergestellt. Sensoraktualisierung und Archivierung bleiben unverändert.
+
+### Build 18
+Bei deaktivierter Zone wird auch die berechnete Feuchte ausgeblendet. Nur Kreisname und konfigurierte Sensorwerte 1 und 2 bleiben sichtbar. Berechnung, Aktualisierung und Archivierung laufen unverändert weiter.

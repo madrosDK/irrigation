@@ -268,7 +268,7 @@ class IrrigationZone extends IPSModule
 
             $hide = !$enabled && !in_array($ident, $alwaysVisible, true);
             if (!$areaEnabled) {
-                $hide = !in_array($ident, ['MoistureSensor1Value', 'MoistureSensor2Value', 'ComputedMoisture'], true);
+                $hide = !in_array($ident, ['MoistureSensor1Value', 'MoistureSensor2Value'], true);
             }
             $hide = $hide || (isset($optional[$ident]) && !$optional[$ident]) || $ident === 'LastAction';
             IPS_SetHidden($id, $hide);
