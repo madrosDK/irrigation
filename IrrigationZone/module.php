@@ -190,9 +190,9 @@ class IrrigationZone extends IPSModule
                         return;
                     }
 
-                    $this->StartZone();
+                    IRRA_StartArea(IPS_GetParent($this->InstanceID), false, $this->InstanceID);
                 } else {
-                    $this->StopZone();
+                    IRRA_StopManualCircuit(IPS_GetParent($this->InstanceID), $this->InstanceID);
                 }
                 break;
 

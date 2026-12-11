@@ -80,6 +80,7 @@ Aufgaben:
 ### Manuell
 
 - Zone wird nur manuell gestartet
+- Manueller Einzelkreisstart über „Kreis aktiv bewässert“ endet automatisch nach der eingestellten Beregnungsdauer (1–120 Minuten); vorzeitiges Ausschalten bleibt möglich.
 
 ### Zeitsteuerung
 

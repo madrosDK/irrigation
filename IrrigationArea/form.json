@@ -60,6 +60,11 @@
           "caption": "Bezeichnung Ventil 1"
         },
         {
+          "type": "CheckBox",
+          "name": "MonitorValve",
+          "caption": "Ventil 1 Rückmeldung überwachen"
+        },
+        {
           "name": "ValveInstance2",
           "type": "SelectInstance",
           "caption": "Ventilaktor 2 (optional)"
@@ -85,11 +90,6 @@
           "caption": "Ventilnachlauf (s, negativ = früher schließen)"
         }
       ]
-    },
-    {
-      "type": "CheckBox",
-      "name": "MonitorValve",
-      "caption": "Ventil 1 Rückmeldung überwachen"
     }
   ],
   "actions": [
