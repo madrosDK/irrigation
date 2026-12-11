@@ -312,3 +312,6 @@ Bei deaktiviertem Kreis bleiben nur die Kreisfreigabe (bei aktiver Zone) und kon
 
 ### Build 20
 Zonenventilauswahl Aus auch bei nur einem konfigurierten Ventil. Aus gilt ab dem nächsten Zonenstart und überspringt Ventilschaltung sowie Ventilvor- und -nachlauf. Bestehende Auswahl bleibt erhalten.
+
+### Build 21
+Die Ventilauswahl enthält ausschließlich Aus und tatsächlich konfigurierte Ventile. Alte Profilzuordnungen werden entfernt; individuelle Namen und gespeicherte gültige Auswahl bleiben erhalten.

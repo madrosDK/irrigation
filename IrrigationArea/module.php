@@ -91,10 +91,18 @@ class IrrigationArea extends IPSModule
 
         $profile = 'IRR.Valve.' . $this->InstanceID;
         if (!IPS_VariableProfileExists($profile)) { IPS_CreateVariableProfile($profile, VARIABLETYPE_INTEGER); }
-        IPS_SetVariableProfileValues($profile, 0, 2, 1);
+        // Remove stale associations before rebuilding the available choices.
+        foreach (IPS_GetVariableProfile($profile)['Associations'] as $association) {
+            IPS_SetVariableProfileAssociation($profile, $association['Value'], '', '', -1);
+        }
+        // Association-only profile: no numeric range with unconfigured choices.
+        IPS_SetVariableProfileValues($profile, 0, 0, 0);
         IPS_SetVariableProfileAssociation($profile, 0, 'Aus', '', -1);
         foreach ([1, 2] as $n) {
-            IPS_SetVariableProfileAssociation($profile, $n, $this->ValveInstance($n) ? ($this->ReadPropertyString('ValveName' . $n) ?: 'Ventil ' . $n) : '', '', -1);
+            if ($this->ValveInstance($n) > 0) {
+                $name = trim($this->ReadPropertyString('ValveName' . $n));
+                IPS_SetVariableProfileAssociation($profile, $n, $name !== '' ? $name : 'Ventil ' . $n, '', -1);
+            }
         }
         IPS_SetVariableCustomProfile($this->GetIDForIdent('ValveSelection'), $profile);
         if (!$this->ReadAttributeBoolean('ValveSelectionInitialized')) {
